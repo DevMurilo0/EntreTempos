@@ -55,10 +55,10 @@ const filmesPorMes = {
 };
 
 const TRAILERS_YOUTUBE = {
-  "filme-preco-amanha": "DVh0h5ofo3A",
+  "filme-preco-amanha": "xhYUaR5QiUs",
   "filme-antes-de-voce": "PnqUs3xiAVI",
   "filme-interestelar": "hHBsKHVLAYc",
-  "filme-primeira-vez": "YuwH_MHGYdA",
+  "filme-primeira-vez": "17KJk3ErIx0",
   "filme-diario-paixao": "BjJcYdEOI0k"
 };
 const TRAILER_POR_ARQUIVO = {
