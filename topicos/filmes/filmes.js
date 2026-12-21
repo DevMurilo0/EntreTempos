@@ -20,38 +20,53 @@ const filmesPorMes = {
       id: "filme-preco-amanha",
       nome: "O Preço do Amanhã",
       diretor: "Andrew Niccol",
-      video: "mp4/o-preco-do-amanha.mp4",
+      youtubeId: "DVh0h5ofo3A",
       descricao: "Em um futuro onde o tempo de vida se tornou a moeda oficial, as pessoas param de envelhecer aos 25 anos e precisam ganhar mais tempo para continuar vivendo. Quando Will Salas recebe uma enorme quantidade de anos de um desconhecido, ele passa a desafiar um sistema injusto que favorece os ricos e condena os pobres a lutar por cada minuto de existência."
     },
     {
       id: "filme-antes-de-voce",
       nome: "Como Eu Era Antes de Você",
       diretor: "Thea Sharrock",
-      video: "mp4/como-eu-era-antes-de-voce.mp4",
+      youtubeId: "PnqUs3xiAVI",
       descricao: "Louisa Clark é uma jovem divertida e otimista que aceita trabalhar como cuidadora de Will Traynor, um homem rico que ficou tetraplégico após um acidente. Aos poucos, a relação entre os dois se transforma em uma profunda amizade e uma emocionante história de amor, marcada por reflexões sobre felicidade, liberdade e escolhas de vida."
     },
     {
       id: "filme-interestelar",
       nome: "Interestelar",
       diretor: "Christopher Nolan",
-      video: "mp4/interestelar.mp4",
+      youtubeId: "hHBsKHVLAYc",
       descricao: "Com a Terra enfrentando uma grave crise ambiental, um grupo de astronautas parte em uma missão através de um buraco de minhoca em busca de um novo planeta habitável. Liderado por Cooper, o grupo enfrenta desafios científicos e emocionais que exploram temas como sobrevivência, família, tempo e o futuro da humanidade."
     },
     {
       id: "filme-primeira-vez",
       nome: "Como se Fosse a Primeira Vez",
       diretor: "Peter Segal",
-      video: "mp4/como-se-fosse-a-primeira-vez.mp4",
+      youtubeId: "YuwH_MHGYdA",
       descricao: "Henry Roth se apaixona por Lucy Whitmore, mas descobre que ela sofre de perda de memória recente e esquece tudo o que aconteceu no dia anterior. Determinado a conquistá-la, ele encontra maneiras criativas de fazê-la se apaixonar novamente todos os dias, criando uma história romântica divertida e emocionante."
     },
     {
       id: "filme-diario-paixao",
       nome: "Diário de uma Paixão",
       diretor: "Nick Cassavetes",
-      video: "mp4/diario-de-uma-paixao.mp4",
+      youtubeId: "BjJcYdEOI0k",
       descricao: "A história acompanha Noah e Allie, dois jovens de classes sociais diferentes que vivem um intenso romance durante a juventude. Separados pelas circunstâncias da vida, eles enfrentam anos de distância, mas descobrem que o verdadeiro amor é capaz de resistir ao tempo, às dificuldades e às mudanças do destino."
     }
   ]
+};
+
+const TRAILERS_YOUTUBE = {
+  "filme-preco-amanha": "DVh0h5ofo3A",
+  "filme-antes-de-voce": "PnqUs3xiAVI",
+  "filme-interestelar": "hHBsKHVLAYc",
+  "filme-primeira-vez": "YuwH_MHGYdA",
+  "filme-diario-paixao": "BjJcYdEOI0k"
+};
+const TRAILER_POR_ARQUIVO = {
+  "o-preco-do-amanha.mp4": TRAILERS_YOUTUBE["filme-preco-amanha"],
+  "como-eu-era-antes-de-voce.mp4": TRAILERS_YOUTUBE["filme-antes-de-voce"],
+  "interestelar.mp4": TRAILERS_YOUTUBE["filme-interestelar"],
+  "como-se-fosse-a-primeira-vez.mp4": TRAILERS_YOUTUBE["filme-primeira-vez"],
+  "diario-de-uma-paixao.mp4": TRAILERS_YOUTUBE["filme-diario-paixao"]
 };
 
 const ANO_CONTEUDO_LEGADO = 2026;
@@ -83,7 +98,7 @@ function obterFallback(ano, mes) {
     titulo: filme.nome,
     subtitulo: filme.diretor,
     descricao: filme.descricao,
-    video: filme.video
+    youtubeId: filme.youtubeId
   }));
 }
 
@@ -252,7 +267,20 @@ async function carregarUpvotesDoMes() {
       loading.remover();
       return;
     }
-    if (resultado.existe) filmesAtuais = resultado.itens;
+    if (resultado.existe) {
+      filmesAtuais = resultado.itens.map((filme) => {
+        const { video, ...dados } = filme;
+        const nomeArquivo = String(video || "").split("/").pop();
+        return {
+          ...dados,
+          youtubeId: filme.youtubeId
+            || extrairYoutubeId(filme.youtubeUrl)
+            || TRAILERS_YOUTUBE[filme.id]
+            || TRAILER_POR_ARQUIVO[nomeArquivo]
+            || null
+        };
+      });
+    }
   } catch (erro) {
     console.warn('[filmes] usando conteúdo local; Firestore indisponível:', erro);
   }
