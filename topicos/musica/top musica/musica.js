@@ -470,7 +470,6 @@ const editorTop = criarEditorTop({
   obterItensClassificados: () => ordenarPorUpvotes(musicasAtuais),
   montarItem: (valores, anterior, posicao) => {
     const youtubeId = valores.youtubeUrl ? extrairYoutubeId(valores.youtubeUrl) : '';
-    if (!anterior?.video && !youtubeId) return { erro: 'Informe um link válido do YouTube.' };
     if (valores.youtubeUrl && !youtubeId) return { erro: 'Informe um link válido do YouTube.' };
     return {
       item: {
